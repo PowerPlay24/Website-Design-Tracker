@@ -1,8 +1,6 @@
 // This is your Prisma schema file,
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
@@ -10,4 +8,83 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  STAF
+  PEMESAN
+}
+
+enum TaskStatus {
+  WAITING_FOR_ASSIGNEE
+  ASSIGNED
+  ON_PROGRESS
+  WAITING_FOR_REVIEW
+  REVIEWED
+  COMPLETED
+}
+
+enum LogAction {
+  REVIEW
+  APPROVE
+  REVISE
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String
+  email         String    @unique
+  passwordHash  String?
+  role          Role
+  discordUserId String?
+  createdAt     DateTime  @default(now())
+
+  assignedTasks Task[]    @relation("TaskAssigner")
+  orderedTasks  Task[]    @relation("TaskPemesan")
+  receivedTasks Task[]    @relation("TaskAssignee")
+  taskLogs      TaskLog[]
+}
+
+model Task {
+  id              String     @id @default(cuid())
+  title           String
+  brief           String
+  deadline        DateTime
+  linkDesign      String?
+  status          TaskStatus @default(WAITING_FOR_ASSIGNEE)
+  assignerId      String
+  pemesanId       String
+  assigneeId      String?
+  currentRound    Int        @default(1)
+  adminReviewed   Boolean    @default(false)
+  pemesanReviewed Boolean    @default(false)
+  adminApproved   Boolean    @default(false)
+  pemesanApproved Boolean    @default(false)
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  assigner        User       @relation("TaskAssigner", fields: [assignerId], references: [id])
+  pemesan         User       @relation("TaskPemesan", fields: [pemesanId], references: [id])
+  assignee        User?      @relation("TaskAssignee", fields: [assigneeId], references: [id])
+  logs            TaskLog[]
+
+  @@index([status])
+  @@index([assigneeId])
+  @@index([pemesanId])
+}
+
+model TaskLog {
+  id        String    @id @default(cuid())
+  taskId    String
+  userId    String
+  round     Int
+  action    LogAction
+  note      String
+  createdAt DateTime  @default(now())
+
+  task      Task      @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id])
+
+  @@index([taskId])
 }
