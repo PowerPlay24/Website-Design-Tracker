@@ -121,12 +121,12 @@ Mengambil profil user yang sedang login dari sesi cookie.
 
 ## 2. Users Endpoint
 
-### `GET /api/users?role=STAF|PEMESAN`
-Daftar user berdasarkan role untuk kebutuhan dropdown assign/pemesan.
+### `GET /api/users?role=ADMIN|STAF|PEMESAN`
+Daftar user berdasarkan role untuk kebutuhan dropdown assign/pemesan (diurutkan `name` ascending).
 
 - **Role diizinkan**: `ADMIN`
 - **Query Params**:
-  - `role` (opsional / disarankan): `STAF` atau `PEMESAN`
+  - `role` (opsional): `ADMIN`, `STAF`, atau `PEMESAN`
 - **Response `200 OK`**:
   ```json
   {
@@ -204,7 +204,7 @@ Membuat task baru (status awal selalu `WAITING_FOR_ASSIGNEE`, `currentRound: 1`)
     "pemesanId": "cm5client123..."
   }
   ```
-  *(Field `pemesanId` wajib saat caller adalah `ADMIN`, diabaikan/diambil dari sesi saat caller adalah `PEMESAN`.)*
+  *(Field `deadline` menerima format ISO datetime maupun `YYYY-MM-DD`. Field `pemesanId` wajib saat caller adalah `ADMIN`, diabaikan/diambil dari sesi saat caller adalah `PEMESAN`.)*
 - **Response `201 Created`**:
   ```json
   {
@@ -224,11 +224,14 @@ Membuat task baru (status awal selalu `WAITING_FOR_ASSIGNEE`, `currentRound: 1`)
       "adminApproved": false,
       "pemesanApproved": false,
       "createdAt": "2026-12-28T14:00:00.000Z",
-      "updatedAt": "2026-12-28T14:00:00.000Z"
+      "updatedAt": "2026-12-28T14:00:00.000Z",
+      "assigner": { "id": "cm5admin123...", "name": "Demo Admin", "email": "admin@exercise.demo", "role": "ADMIN" },
+      "pemesan": { "id": "cm5client123...", "name": "Demo Pemesan", "email": "client@exercise.demo", "role": "PEMESAN" },
+      "assignee": null
     }
   }
   ```
-- **Error**: `400` (input tidak valid / `pemesanId` bukan user `PEMESAN`), `401`, `403` (`STAF` tidak boleh membuat task)
+- **Error**: `400` (input tidak valid / `pemesanId` kosong untuk `ADMIN` / `pemesanId` bukan user `PEMESAN`), `401`, `403` (`STAF` tidak boleh membuat task), `404` (`pemesanId` tidak ditemukan)
 
 ### `GET /api/tasks/[id]`
 Mengambil detail satu task beserta relasi user dan `logs` (`TaskLog[]`).
@@ -269,7 +272,7 @@ Mengambil detail satu task beserta relasi user dan `logs` (`TaskLog[]`).
           "action": "REVIEW",
           "note": "Layout sudah sesuai brief.",
           "createdAt": "2026-12-28T14:05:00.000Z",
-          "user": { "id": "cm5admin123...", "name": "Demo Admin", "role": "ADMIN" }
+          "user": { "id": "cm5admin123...", "name": "Demo Admin", "email": "admin@exercise.demo", "role": "ADMIN" }
         }
       ]
     }
@@ -278,7 +281,11 @@ Mengambil detail satu task beserta relasi user dan `logs` (`TaskLog[]`).
 - **Error**: `401`, `403` (bukan pemilik/assignee), `404` (task tidak ditemukan)
 
 ### `PATCH /api/tasks/[id]/assign`
-Menugaskan task ke user ber-role `STAF`. Jika status saat ini `WAITING_FOR_ASSIGNEE`, status berubah menjadi `ASSIGNED`.
+Menugaskan atau mengganti assignee task ke user ber-role `STAF`.
+- Jika `status === WAITING_FOR_ASSIGNEE`: set `assigneeId` dan ubah `status` menjadi `ASSIGNED`.
+- Jika `status === ASSIGNED` atau `ON_PROGRESS`: ganti `assigneeId`, pertahankan status saat ini.
+- Jika `status === WAITING_FOR_REVIEW` atau `REVIEWED`: ganti `assigneeId`, kembalikan `status` ke `ASSIGNED`, dan reset 4 flag (`adminReviewed`, `pemesanReviewed`, `adminApproved`, `pemesanApproved`) ke `false` *(asumsi sementara menunggu konfirmasi mentor)*.
+- Jika `status === COMPLETED`: ditolak dengan `409 Conflict`.
 
 - **Role diizinkan**: `ADMIN`
 - **Request Body**:
@@ -292,12 +299,28 @@ Menugaskan task ke user ber-role `STAF`. Jika status saat ini `WAITING_FOR_ASSIG
   {
     "task": {
       "id": "seed-demo-task-001",
+      "title": "Desain Banner Campaign Q1",
+      "brief": "Buatkan banner utama...",
+      "deadline": "2027-01-04T14:00:00.000Z",
+      "linkDesign": null,
       "status": "ASSIGNED",
-      "assigneeId": "cm5staf123..."
+      "assignerId": "cm5admin123...",
+      "pemesanId": "cm5client123...",
+      "assigneeId": "cm5staf123...",
+      "currentRound": 1,
+      "adminReviewed": false,
+      "pemesanReviewed": false,
+      "adminApproved": false,
+      "pemesanApproved": false,
+      "createdAt": "2026-12-28T14:00:00.000Z",
+      "updatedAt": "2026-12-28T14:05:00.000Z",
+      "assigner": { "id": "cm5admin123...", "name": "Demo Admin", "email": "admin@exercise.demo", "role": "ADMIN" },
+      "pemesan": { "id": "cm5client123...", "name": "Demo Pemesan", "email": "client@exercise.demo", "role": "PEMESAN" },
+      "assignee": { "id": "cm5staf123...", "name": "Demo Staf", "email": "staf@exercise.demo", "role": "STAF" }
     }
   }
   ```
-- **Error**: `400` (`assigneeId` tidak valid / bukan `STAF` / status tidak mengizinkan assign), `401`, `403`, `404`
+- **Error**: `400` (`assigneeId` tidak valid / bukan `STAF`), `401`, `403`, `404` (task atau user assignee tidak ditemukan), `409` (task berstatus `COMPLETED`)
 
 ---
 
