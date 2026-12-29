@@ -1,5 +1,21 @@
 import { type Prisma, TaskStatus } from "@/generated/prisma/client";
 
+export class ConflictError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "ConflictError";
+  }
+}
+
+export function isValidHttpUrl(value: string): boolean {
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 export const TASK_USER_SELECT = {
   id: true,
   name: true,

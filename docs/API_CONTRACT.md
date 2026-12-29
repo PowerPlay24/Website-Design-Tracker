@@ -329,11 +329,13 @@ Menugaskan atau mengganti assignee task ke user ber-role `STAF`.
 Urutan 6 status:
 `WAITING_FOR_ASSIGNEE` -> `ASSIGNED` -> `ON_PROGRESS` -> `WAITING_FOR_REVIEW` -> `REVIEWED` -> `COMPLETED`
 
+> **Catatan Response**: Seluruh 4 endpoint workflow di bawah mengembalikan objek `task` lengkap (sama dengan shape `GET /api/tasks/[id]`, mencakup relasi `assigner`, `pemesan`, `assignee` tanpa `passwordHash`, serta array `logs` beserta `logs.user` tanpa `passwordHash`).
+
 ### `PATCH /api/tasks/[id]/link`
-Menyimpan/memperbarui `linkDesign` oleh `STAF` yang ditugaskan. URL wajib valid dengan skema `http://` atau `https://`.
+Menyimpan/memperbarui `linkDesign` oleh `STAF` yang ditugaskan. URL wajib valid dengan protokol `http:` atau `https:` (divalidasi menggunakan `new URL()`).
 
 - **Role diizinkan**: `STAF` (hanya jika `task.assigneeId === session.userId`)
-- **Status yang diizinkan**: `ASSIGNED` atau `ON_PROGRESS`
+- **Status yang diizinkan**: `ASSIGNED` atau `ON_PROGRESS` (status lain ditolak dengan `409 Conflict`)
 - **Request Body**:
   ```json
   {
@@ -345,39 +347,75 @@ Menyimpan/memperbarui `linkDesign` oleh `STAF` yang ditugaskan. URL wajib valid 
   {
     "task": {
       "id": "seed-demo-task-001",
+      "title": "Desain Banner Campaign Q1",
+      "brief": "Buatkan banner utama...",
+      "deadline": "2027-01-04T14:00:00.000Z",
       "linkDesign": "https://figma.com/file/abc123/banner-q1",
-      "status": "ON_PROGRESS"
+      "status": "ON_PROGRESS",
+      "assignerId": "cm5admin123...",
+      "pemesanId": "cm5client123...",
+      "assigneeId": "cm5staf123...",
+      "currentRound": 1,
+      "adminReviewed": false,
+      "pemesanReviewed": false,
+      "adminApproved": false,
+      "pemesanApproved": false,
+      "createdAt": "2026-12-28T14:00:00.000Z",
+      "updatedAt": "2026-12-28T14:05:00.000Z",
+      "assigner": { "id": "cm5admin123...", "name": "Demo Admin", "email": "admin@exercise.demo", "role": "ADMIN" },
+      "pemesan": { "id": "cm5client123...", "name": "Demo Pemesan", "email": "client@exercise.demo", "role": "PEMESAN" },
+      "assignee": { "id": "cm5staf123...", "name": "Demo Staf", "email": "staf@exercise.demo", "role": "STAF" },
+      "logs": []
     }
   }
   ```
-- **Error**: `400` (URL kosong atau bukan `http`/`https`, atau status tidak diizinkan), `401`, `403`, `404`
+- **Error**: `400` (URL kosong atau bukan `http:`/`https:`), `401`, `403`, `404`, `409` (status bukan `ASSIGNED` atau `ON_PROGRESS`)
 
 ### `PATCH /api/tasks/[id]/status`
 Memindahkan status pengerjaan oleh `STAF` yang ditugaskan:
 - `ASSIGNED` -> `ON_PROGRESS`
-- `ON_PROGRESS` -> `WAITING_FOR_REVIEW` (**wajib ditolak `400` jika `linkDesign` kosong atau bukan URL `http`/`https` yang valid**)
+- `ON_PROGRESS` -> `WAITING_FOR_REVIEW` (**wajib ditolak `400` jika `linkDesign` kosong atau bukan URL `http:`/`https:` yang valid**; mendukung field opsional `linkDesign` di body agar bisa disimpan sekaligus)
 
 - **Role diizinkan**: `STAF` (hanya jika `task.assigneeId === session.userId`)
 - **Request Body**:
   ```json
   {
-    "status": "WAITING_FOR_REVIEW"
+    "status": "WAITING_FOR_REVIEW",
+    "linkDesign": "https://figma.com/file/abc123/banner-q1"
   }
   ```
+  *(Field `linkDesign` bersifat opsional jika sudah tersimpan sebelumnya melalui `PATCH /api/tasks/[id]/link`.)*
 - **Response `200 OK`**:
   ```json
   {
     "task": {
       "id": "seed-demo-task-001",
+      "title": "Desain Banner Campaign Q1",
+      "brief": "Buatkan banner utama...",
+      "deadline": "2027-01-04T14:00:00.000Z",
+      "linkDesign": "https://figma.com/file/abc123/banner-q1",
       "status": "WAITING_FOR_REVIEW",
-      "linkDesign": "https://figma.com/file/abc123/banner-q1"
+      "assignerId": "cm5admin123...",
+      "pemesanId": "cm5client123...",
+      "assigneeId": "cm5staf123...",
+      "currentRound": 1,
+      "adminReviewed": false,
+      "pemesanReviewed": false,
+      "adminApproved": false,
+      "pemesanApproved": false,
+      "createdAt": "2026-12-28T14:00:00.000Z",
+      "updatedAt": "2026-12-28T14:06:00.000Z",
+      "assigner": { "id": "cm5admin123...", "name": "Demo Admin", "email": "admin@exercise.demo", "role": "ADMIN" },
+      "pemesan": { "id": "cm5client123...", "name": "Demo Pemesan", "email": "client@exercise.demo", "role": "PEMESAN" },
+      "assignee": { "id": "cm5staf123...", "name": "Demo Staf", "email": "staf@exercise.demo", "role": "STAF" },
+      "logs": []
     }
   }
   ```
-- **Error**: `400` (transisi tidak valid atau `linkDesign` belum valid saat ke `WAITING_FOR_REVIEW`), `401`, `403`, `404`
+- **Error**: `400` (input tidak valid atau `linkDesign` kosong/bukan URL `http:`/`https:` saat ke `WAITING_FOR_REVIEW`), `401`, `403`, `404`, `409` (transisi status tidak valid dari status saat ini)
 
 ### `POST /api/tasks/[id]/review`
-Menandai review pada status `WAITING_FOR_REVIEW` menggunakan `prisma.$transaction` (update flag review + insert `TaskLog` dengan `action: "REVIEW"`).
+Menandai review pada status `WAITING_FOR_REVIEW` secara atomik menggunakan `prisma.$transaction` (update kondisional flag review + insert `TaskLog` dengan `action: "REVIEW"`).
 - `ADMIN` mengubah `adminReviewed = true`.
 - `PEMESAN` (hanya pemilik `task.pemesanId === session.userId`) mengubah `pemesanReviewed = true`.
 - **Dual Approval (Logika AND)**: jika setelah update `adminReviewed && pemesanReviewed` bernilai `true`, status otomatis naik ke `REVIEWED`.
@@ -395,10 +433,36 @@ Menandai review pada status `WAITING_FOR_REVIEW` menggunakan `prisma.$transactio
   {
     "task": {
       "id": "seed-demo-task-001",
+      "title": "Desain Banner Campaign Q1",
+      "brief": "Buatkan banner utama...",
+      "deadline": "2027-01-04T14:00:00.000Z",
+      "linkDesign": "https://figma.com/file/abc123/banner-q1",
       "status": "REVIEWED",
+      "assignerId": "cm5admin123...",
+      "pemesanId": "cm5client123...",
+      "assigneeId": "cm5staf123...",
       "currentRound": 1,
       "adminReviewed": true,
-      "pemesanReviewed": true
+      "pemesanReviewed": true,
+      "adminApproved": false,
+      "pemesanApproved": false,
+      "createdAt": "2026-12-28T14:00:00.000Z",
+      "updatedAt": "2026-12-28T14:10:00.000Z",
+      "assigner": { "id": "cm5admin123...", "name": "Demo Admin", "email": "admin@exercise.demo", "role": "ADMIN" },
+      "pemesan": { "id": "cm5client123...", "name": "Demo Pemesan", "email": "client@exercise.demo", "role": "PEMESAN" },
+      "assignee": { "id": "cm5staf123...", "name": "Demo Staf", "email": "staf@exercise.demo", "role": "STAF" },
+      "logs": [
+        {
+          "id": "cm5log002...",
+          "taskId": "seed-demo-task-001",
+          "userId": "cm5client123...",
+          "round": 1,
+          "action": "REVIEW",
+          "note": "Sudah dicek, warna dan tipografi sesuai brief.",
+          "createdAt": "2026-12-28T14:10:00.000Z",
+          "user": { "id": "cm5client123...", "name": "Demo Pemesan", "email": "client@exercise.demo", "role": "PEMESAN" }
+        }
+      ]
     },
     "log": {
       "id": "cm5log002...",
@@ -411,27 +475,30 @@ Menandai review pada status `WAITING_FOR_REVIEW` menggunakan `prisma.$transactio
     }
   }
   ```
-- **Error**: `400` (status bukan `WAITING_FOR_REVIEW` / note kosong / sudah review di round ini), `401`, `403`, `404`
+- **Error**: `400` (`note` kosong / input tidak valid), `401`, `403`, `404`, `409` (status bukan `WAITING_FOR_REVIEW` atau sudah review pada putaran ini)
 
 ### `POST /api/tasks/[id]/decision`
-Keputusan akhir (`APPROVE` atau `REVISE`) pada status `REVIEWED` menggunakan `prisma.$transaction` (update status/flag + insert `TaskLog`).
+Keputusan akhir (`APPROVE` atau `REVISE`) pada status `REVIEWED` secara atomik menggunakan `prisma.$transaction` (update kondisional status/flag + insert `TaskLog`).
 
 - **Role diizinkan**: `ADMIN`, `PEMESAN` (pemilik task)
 - **Status yang diizinkan**: `REVIEWED`
 - **Request Body**:
   ```json
   {
-    "action": "APPROVE",
+    "decision": "APPROVE",
     "note": "Siap dipublikasikan."
   }
   ```
-  atau untuk revisi:
+  *(Field `note` bersifat opsional saat `APPROVE`; jika kosong/tidak dikirim otomatis tersimpan sebagai `"Disetujui."`.)*
+
+  Atau untuk revisi:
   ```json
   {
-    "action": "REVISE",
+    "decision": "REVISE",
     "note": "Tolong perbesar ukuran logo di pojok kanan atas."
   }
   ```
+  *(Field `note` wajib diisi min 1 karakter saat `REVISE`.)*
 - **Aturan Bisnis**:
   1. **`APPROVE` (Dual Approval — Logika AND)**:
      - `ADMIN` mengubah `adminApproved = true`.
@@ -449,12 +516,36 @@ Keputusan akhir (`APPROVE` atau `REVISE`) pada status `REVIEWED` menggunakan `pr
   {
     "task": {
       "id": "seed-demo-task-001",
+      "title": "Desain Banner Campaign Q1",
+      "brief": "Buatkan banner utama...",
+      "deadline": "2027-01-04T14:00:00.000Z",
+      "linkDesign": "https://figma.com/file/abc123/banner-q1",
       "status": "ON_PROGRESS",
+      "assignerId": "cm5admin123...",
+      "pemesanId": "cm5client123...",
+      "assigneeId": "cm5staf123...",
       "currentRound": 2,
       "adminReviewed": false,
       "pemesanReviewed": false,
       "adminApproved": false,
-      "pemesanApproved": false
+      "pemesanApproved": false,
+      "createdAt": "2026-12-28T14:00:00.000Z",
+      "updatedAt": "2026-12-28T14:15:00.000Z",
+      "assigner": { "id": "cm5admin123...", "name": "Demo Admin", "email": "admin@exercise.demo", "role": "ADMIN" },
+      "pemesan": { "id": "cm5client123...", "name": "Demo Pemesan", "email": "client@exercise.demo", "role": "PEMESAN" },
+      "assignee": { "id": "cm5staf123...", "name": "Demo Staf", "email": "staf@exercise.demo", "role": "STAF" },
+      "logs": [
+        {
+          "id": "cm5log003...",
+          "taskId": "seed-demo-task-001",
+          "userId": "cm5client123...",
+          "round": 1,
+          "action": "REVISE",
+          "note": "Tolong perbesar ukuran logo di pojok kanan atas.",
+          "createdAt": "2026-12-28T14:15:00.000Z",
+          "user": { "id": "cm5client123...", "name": "Demo Pemesan", "email": "client@exercise.demo", "role": "PEMESAN" }
+        }
+      ]
     },
     "log": {
       "id": "cm5log003...",
@@ -467,4 +558,4 @@ Keputusan akhir (`APPROVE` atau `REVISE`) pada status `REVIEWED` menggunakan `pr
     }
   }
   ```
-- **Error**: `400` (status bukan `REVIEWED` / `action` bukan `APPROVE` atau `REVISE` / `note` kosong), `401`, `403`, `404`
+- **Error**: `400` (`decision` bukan `APPROVE`/`REVISE` atau `note` kosong saat `REVISE`), `401`, `403`, `404`, `409` (status bukan `REVIEWED` atau sudah `APPROVE` pada putaran ini)
