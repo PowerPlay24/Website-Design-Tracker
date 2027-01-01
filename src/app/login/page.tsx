@@ -3,18 +3,41 @@
 import { useState, FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { AuthShell } from "../../components/auth/AuthShell";
+import {
+  AuthInput,
+  AuthSubmitButton,
+} from "../../components/auth/AuthControls";
 
 export default function Login() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<{
+    email?: string;
+    password?: string;
+  }>({});
   const [loading, setLoading] = useState(false);
 
-  //Function tombol submit
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError(null);
+
+    const newFieldErrors: { email?: string; password?: string } = {};
+    if (!email.trim()) {
+      newFieldErrors.email = "Email wajib diisi";
+    }
+    if (!password) {
+      newFieldErrors.password = "Kata Sandi wajib diisi";
+    }
+
+    if (Object.keys(newFieldErrors).length > 0) {
+      setFieldErrors(newFieldErrors);
+      return;
+    }
+
+    setFieldErrors({});
     setLoading(true);
 
     try {
@@ -27,7 +50,7 @@ export default function Login() {
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.error || "Gagal login");
+        setError(data.error || "Email atau Kata Sandi salah");
         setLoading(false);
         return;
       }
@@ -36,70 +59,68 @@ export default function Login() {
       router.push("/dashboard");
       router.refresh();
     } catch {
-      setError("Terjadi kesalahan jaringan, Harap Coba lagi.");
+      setError("Terjadi kesalahan jaringan, harap coba lagi.");
       setLoading(false);
     }
-  }
+  };
 
+  return (
+    <AuthShell
+      showLogo
+      error={error}
+      title={
+        <>
+          Masuk ke
+          <br />
+          <span className="font-serif italic font-bold">Design Tracker</span>
+        </>
+      }
+    >
+      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+        <AuthInput
+          id="email"
+          label="Email"
+          type="email"
+          autoComplete="email"
+          value={email}
+          placeholder="nama@organisasi.id"
+          error={fieldErrors.email}
+          onChange={(e) => {
+            setEmail(e.target.value);
+            if (fieldErrors.email) {
+              setFieldErrors((prev) => ({ ...prev, email: undefined }));
+            }
+          }}
+        />
 
-    return (
-    <main className="min-h-screen flex items-center justify-center p-4">
-      <div className="w-full max-w-sm border p-6 rounded">
-        <h1 className="text-xl font-bold mb-4">Login Website Design Tracker</h1>
+        <AuthInput
+          id="password"
+          label="Kata Sandi"
+          type="password"
+          autoComplete="current-password"
+          value={password}
+          placeholder="**********"
+          error={fieldErrors.password}
+          onChange={(e) => {
+            setPassword(e.target.value);
+            if (fieldErrors.password) {
+              setFieldErrors((prev) => ({ ...prev, password: undefined }));
+            }
+          }}
+        />
 
-        {error && (
-          <div className="mb-4 p-3 border border-red-500 text-red-600 text-sm rounded">
-            {error}
-          </div>
-        )}
+        <AuthSubmitButton loading={loading} label="Masuk" />
+      </form>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label htmlFor="email" className="block text-sm font-medium mb-1">
-              Email
-            </label>
-            <input
-              id="email"
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="nama@email.com"
-              className="w-full border p-2 rounded"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="password" className="block text-sm font-medium mb-1">
-              Password
-            </label>
-            <input
-              id="password"
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="********"
-              className="w-full border p-2 rounded"
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full border bg-black text-white p-2 rounded disabled:opacity-50"
-          >
-            {loading ? "Memproses..." : "Masuk"}
-          </button>
-        </form>
-
-        <p className="mt-4 text-sm text-center">
-          Belum punya akun?{" "}
-          <Link href="/register" className="underline">
-            Daftar di sini
-          </Link>
-        </p>
-      </div>
-    </main>
+      <p className="mt-3 text-[11px] sm:text-[12px] text-black text-left">
+        Belum punya akun ?{" "}
+        <Link
+          href="/register"
+          className="text-[#213EFF] underline hover:opacity-80"
+        >
+          Register (Khusus pemesan)
+        </Link>
+      </p>
+    </AuthShell>
   );
 }

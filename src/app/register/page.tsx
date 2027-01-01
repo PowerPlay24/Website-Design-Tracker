@@ -3,32 +3,83 @@
 import { useState, FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { AuthShell } from "../../components/auth/AuthShell";
+import {
+  AuthInput,
+  AuthNotice,
+  AuthSubmitButton,
+} from "../../components/auth/AuthControls";
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function Register() {
   const router = useRouter();
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<{
+    name?: string;
+    email?: string;
+    password?: string;
+  }>({});
   const [loading, setLoading] = useState(false);
-  const [name,setName] = useState("");
 
-  //Function tombol submit
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError(null);
+
+    const newFieldErrors: {
+      name?: string;
+      email?: string;
+      password?: string;
+    } = {};
+
+    if (!name.trim()) {
+      newFieldErrors.name = "Nama wajib diisi";
+    }
+    if (!email.trim()) {
+      newFieldErrors.email = "Email wajib diisi";
+    } else if (!EMAIL_REGEX.test(email.trim())) {
+      newFieldErrors.email = "Format email tidak valid";
+    }
+    if (!password) {
+      newFieldErrors.password = "Kata Sandi wajib diisi";
+    } else if (password.length < 8) {
+      newFieldErrors.password = "Kata Sandi minimal 8 karakter";
+    }
+
+    if (Object.keys(newFieldErrors).length > 0) {
+      setFieldErrors(newFieldErrors);
+      return;
+    }
+
+    setFieldErrors({});
     setLoading(true);
 
     try {
       const res = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, password }),
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.trim(),
+          password,
+        }),
       });
 
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.error || "Gagal Register");
+        const message: string =
+          data.error ||
+          (res.status === 409 ? "Email sudah terdaftar" : "Gagal Register");
+
+        if (res.status === 409 || /email|terdaftar/i.test(message)) {
+          setFieldErrors({ email: message });
+        } else {
+          setError(message);
+        }
         setLoading(false);
         return;
       }
@@ -37,86 +88,79 @@ export default function Register() {
       router.push("/dashboard");
       router.refresh();
     } catch {
-      setError("Terjadi kesalahan jaringan, Harap Coba lagi.");
+      setError("Terjadi kesalahan jaringan, harap coba lagi.");
       setLoading(false);
     }
-  }
+  };
 
+  return (
+    <AuthShell title="Daftar sebagai Pemesan" error={error}>
+      <AuthNotice>
+        Pendaftaran khusus Pemesan. Tim internal (Admin &amp; Staff) langsung
+        Login.
+      </AuthNotice>
 
-    return (
-    <main className="min-h-screen flex items-center justify-center p-4">
-      <div className="w-full max-w-sm border p-6 rounded">
-        <h1 className="text-xl font-bold mb-4">Register Website Design Tracker</h1>
+      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+        <AuthInput
+          id="name"
+          label="Nama"
+          type="text"
+          autoComplete="name"
+          value={name}
+          placeholder="Nama lengkap"
+          error={fieldErrors.name}
+          onChange={(e) => {
+            setName(e.target.value);
+            if (fieldErrors.name) {
+              setFieldErrors((prev) => ({ ...prev, name: undefined }));
+            }
+          }}
+        />
 
-        {error && (
-          <div className="mb-4 p-3 border border-red-500 text-red-600 text-sm rounded">
-            {error}
-          </div>
-        )}
+        <AuthInput
+          id="email"
+          label="Email"
+          type="email"
+          autoComplete="email"
+          value={email}
+          placeholder="nama@organisasi.id"
+          error={fieldErrors.email}
+          onChange={(e) => {
+            setEmail(e.target.value);
+            if (fieldErrors.email) {
+              setFieldErrors((prev) => ({ ...prev, email: undefined }));
+            }
+          }}
+        />
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-        <div>
-            <label htmlFor="name" className="block text-sm font-medium mb-1">
-              Nama
-            </label>
-            <input
-            id="name"
-            type="text"
-            required
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="nama"
-            className="w-full border p-2 rounded"
-            />
-        </div>
+        <AuthInput
+          id="password"
+          label="Kata Sandi (min. 8 karakter)"
+          type="password"
+          autoComplete="new-password"
+          value={password}
+          placeholder="**********"
+          error={fieldErrors.password}
+          onChange={(e) => {
+            setPassword(e.target.value);
+            if (fieldErrors.password) {
+              setFieldErrors((prev) => ({ ...prev, password: undefined }));
+            }
+          }}
+        />
 
-        <div>
-            <label htmlFor="email" className="block text-sm font-medium mb-1">
-              Email
-            </label>
-            <input
-            id="email"
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="nama@email.com"
-            className="w-full border p-2 rounded"
-            />
-        </div>
+        <AuthSubmitButton loading={loading} label="Daftar" />
+      </form>
 
-        <div>
-            <label htmlFor="password" className="block text-sm font-medium mb-1">
-              Password
-            </label>
-            <input
-            minLength={8}
-            id="password"
-            type="password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="********"
-            className="w-full border p-2 rounded"
-            />
-        </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full border bg-black text-white p-2 rounded disabled:opacity-50"
-          >
-            {loading ? "Memproses..." : "Register"}
-          </button>
-        </form>
-
-        <p className="mt-4 text-sm text-center">
-          Sudah punya akun?
-          <Link href="/login" className="underline">
-            Masuk di sini
-          </Link>
-        </p>
-      </div>
-    </main>
+      <p className="mt-3 text-[11px] sm:text-[12px] text-black text-left">
+        Sudah punya akun?{" "}
+        <Link
+          href="/login"
+          className="text-[#213EFF] underline hover:opacity-80"
+        >
+          Login
+        </Link>
+      </p>
+    </AuthShell>
   );
 }
