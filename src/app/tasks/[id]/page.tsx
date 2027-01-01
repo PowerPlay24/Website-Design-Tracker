@@ -62,7 +62,10 @@ function DetailTask () {
             const res = await fetch (url, {method : method, headers : { "Content-Type" : "application/json" }, body : JSON.stringify(bodyObj) })
             const data = await res.json()
             if (res.ok) {
-                setTask(data.task);
+                setTask((prev) => ({
+                    ...data.task,
+                    logs: data.task.logs ?? prev?.logs ?? [],
+                }));
                 setNoteInput("");
             }
             else {
