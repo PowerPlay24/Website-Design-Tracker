@@ -2,20 +2,21 @@
 .summaryGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  gap: 14px 16px;
 }
 
 .summaryCard {
   box-sizing: border-box;
   width: 100%;
+  min-height: 107px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   justify-content: space-between;
-  padding: 12px 12px 11px;
-  border-radius: 20px;
+  padding: 12px 13px 13px;
+  border-radius: 40px;
   border: 2px solid #000000;
-  background-color: var(--dash-card-bg);
+  background-color: rgba(255, 255, 255, 0.08);
   box-shadow: 3px 4px 0 0 #000000;
   text-align: left;
   cursor: pointer;
@@ -25,7 +26,7 @@
 }
 
 .summaryCard:hover {
-  background-color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.55);
   transform: translateY(-2px);
 }
 
@@ -36,18 +37,19 @@
 }
 
 .summaryCount {
-  font-size: 30px;
-  font-weight: 800;
+  font-size: 40px;
+  font-weight: 700;
   line-height: 1;
   color: #000000;
-  margin-bottom: 10px;
+  padding-left: 4px;
+  margin-bottom: 8px;
 }
 
 /* Search & Filter Bar */
 .filterBar {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
 .searchWrap {
@@ -58,11 +60,11 @@
 .searchInput {
   box-sizing: border-box;
   width: 100%;
-  height: 40px;
-  padding: 0 40px 0 16px;
-  border-radius: 999px;
-  border: 1.5px solid #374151;
-  background-color: rgba(255, 255, 255, 0.78);
+  height: 36px;
+  padding: 0 40px 0 12px;
+  border-radius: 8px;
+  border: 1px solid #000000;
+  background-color: rgba(255, 255, 255, 0.08);
   color: #000000;
   font-family: inherit;
   font-size: 13px;
@@ -71,17 +73,17 @@
 }
 
 .searchInput::placeholder {
-  color: rgba(17, 24, 39, 0.45);
+  color: #7c7f85;
 }
 
 .searchInput:focus {
-  background-color: #ffffff;
-  box-shadow: 0 0 0 2px rgba(36, 75, 150, 0.35);
+  background-color: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 0 0 2px rgba(44, 79, 158, 0.35);
 }
 
 .searchIcon {
   position: absolute;
-  right: 14px;
+  right: 12px;
   top: 50%;
   transform: translateY(-50%);
   width: 18px;
@@ -98,14 +100,14 @@
 .dropdownTrigger {
   box-sizing: border-box;
   width: 100%;
-  height: 40px;
+  height: 36px;
   padding: 0 14px;
-  border-radius: 999px;
-  border: 1.5px solid #374151;
-  background-color: rgba(255, 255, 255, 0.8);
-  color: #111827;
+  border-radius: 8px;
+  border: 1px solid #000000;
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #000000;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
   display: flex;
   align-items: center;
@@ -117,9 +119,9 @@
 
 .dropdownTrigger:hover,
 .dropdownTrigger:focus-visible {
-  background-color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.72);
   outline: none;
-  box-shadow: 0 0 0 2px rgba(36, 75, 150, 0.35);
+  box-shadow: 0 0 0 2px rgba(44, 79, 158, 0.35);
 }
 
 .dropdownTriggerText {
@@ -129,9 +131,10 @@
 }
 
 .dropdownChevron {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   flex-shrink: 0;
+  color: #1e1e1e;
   transition: transform 150ms ease;
 }
 
@@ -150,7 +153,7 @@
   overflow-y: auto;
   background-color: #ffffff;
   border: 1.5px solid #000000;
-  border-radius: 16px;
+  border-radius: 12px;
   box-shadow: 3px 4px 0 0 #000000;
 }
 
@@ -178,7 +181,7 @@
 }
 
 .dropdownOptionActive {
-  background-color: #dbeafe;
+  background-color: #dce5ff;
   font-weight: 700;
   color: var(--dash-navy);
 }
@@ -192,15 +195,36 @@
 
 /* Desktop */
 @media (min-width: 768px) {
+  .summaryCount {
+    font-size: 45px;
+  }
+
   .filterBar {
     flex-direction: row;
     align-items: center;
-    gap: 12px;
+    gap: 14px;
+  }
+
+  .searchInput {
+    height: 40px;
+    font-size: 15px;
+  }
+
+  .searchIcon {
+    width: 22px;
+    height: 22px;
+    right: 14px;
   }
 
   .dropdownWrap {
-    width: 210px;
+    width: 260px;
     flex-shrink: 0;
+  }
+
+  .dropdownTrigger {
+    height: 40px;
+    padding: 0 16px;
+    font-size: 16px;
   }
 }
 
@@ -208,5 +232,6 @@
 @media (min-width: 960px) {
   .summaryGrid {
     grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 16px;
   }
 }

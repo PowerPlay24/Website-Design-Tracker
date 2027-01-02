@@ -2,10 +2,11 @@
 .navbar {
   box-sizing: border-box;
   width: 100%;
+  min-height: 45px;
   background-color: var(--dash-navy);
   color: #ffffff;
-  border-radius: 16px;
-  padding: 8px 14px;
+  border-radius: 15px;
+  padding: 8px 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -15,44 +16,26 @@
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   color: #ffffff;
   text-decoration: none;
   min-width: 0;
 }
 
-.brandLogoWrap {
-  position: relative;
-  width: 32px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.brandLogo {
+  width: 27px;
+  height: 27px;
+  object-fit: contain;
   flex-shrink: 0;
 }
 
-.brandBadge {
-  position: absolute;
-  width: 26px;
-  height: 26px;
-  border-radius: 7px;
-  transform: rotate(-10deg);
-  background-color: var(--dash-badge);
-}
-
-.brandIcon {
-  position: relative;
-  z-index: 1;
-  width: 22px;
-  height: 22px;
-  object-fit: contain;
-}
-
 .brandText {
-  font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+  font-family: "STIX Two Text", ui-serif, Georgia, Cambria, "Times New Roman",
+    Times, serif;
   font-style: italic;
   font-weight: 700;
-  font-size: 16px;
+  font-size: 14px;
+  line-height: 1.25;
   white-space: nowrap;
 }
 
@@ -65,7 +48,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 4px 10px 4px 4px;
+  padding: 3px 8px 3px 3px;
   border: 1px solid transparent;
   border-radius: 999px;
   background: transparent;
@@ -83,10 +66,10 @@
 }
 
 .avatarCircle {
-  width: 28px;
-  height: 28px;
+  width: 25px;
+  height: 25px;
   border-radius: 999px;
-  background-color: var(--dash-badge);
+  background-color: var(--dash-avatar);
   color: var(--dash-navy);
   display: flex;
   align-items: center;
@@ -95,7 +78,7 @@
 }
 
 .userLabel {
-  max-width: 150px;
+  max-width: 140px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -166,11 +149,16 @@
 .heroBanner {
   box-sizing: border-box;
   width: 100%;
-  border-radius: 22px;
+  min-height: 157px;
+  border-radius: 40px;
   border: 2px solid #000000;
-  box-shadow: 4px 5px 0 0 #000000;
-  padding: 20px 18px;
+  box-shadow: 3px 4px 0 0 #000000;
+  padding: 20px 24px;
   color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
   background: linear-gradient(
     98deg,
     #07398a 0%,
@@ -182,66 +170,69 @@
 
 .heroTitle {
   margin: 0;
-  font-size: 26px;
+  font-size: 33px;
   font-weight: 700;
-  line-height: 1.15;
+  line-height: 1.2;
   text-shadow: 0 3px 4px rgba(0, 0, 0, 0.22);
 }
 
 .heroNameAccent {
-  font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+  font-family: "STIX Two Text", ui-serif, Georgia, Cambria, "Times New Roman",
+    Times, serif;
   font-style: italic;
   font-weight: 700;
 }
 
 .heroSubtitle {
-  margin: 6px 0 0;
+  margin: 4px 0 0;
   font-size: 13px;
-  color: rgba(255, 255, 255, 0.92);
+  font-weight: 500;
+  line-height: 1.25;
+  color: #ffffff;
 }
 
 /* Desktop */
 @media (min-width: 768px) {
   .navbar {
-    padding: 10px 20px;
+    padding: 7px 18px 7px 14px;
   }
 
-  .brandLogoWrap {
-    width: 36px;
-    height: 36px;
+  .brand {
+    gap: 10px;
   }
 
-  .brandBadge {
+  .brandLogo {
     width: 30px;
     height: 30px;
   }
 
-  .brandIcon {
-    width: 24px;
-    height: 24px;
-  }
-
   .brandText {
-    font-size: 18px;
+    font-size: 16px;
   }
 
   .userButton {
-    font-size: 13px;
+    font-size: 16px;
+    gap: 10px;
+  }
+
+  .avatarCircle {
+    width: 30px;
+    height: 30px;
   }
 
   .userLabel {
-    max-width: 220px;
+    max-width: 240px;
   }
 
   .heroBanner {
-    padding: 26px 32px;
+    padding: 22px 29px;
   }
 
   .heroTitle {
-    font-size: 36px;
+    font-size: 35px;
   }
 
   .heroSubtitle {
-    font-size: 15px;
+    font-size: 16px;
   }
 }

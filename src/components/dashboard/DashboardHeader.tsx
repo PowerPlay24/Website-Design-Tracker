@@ -51,18 +51,15 @@ export function DashboardHeader({
     <>
       <nav className={styles.navbar}>
         <Link href="/dashboard" className={styles.brand}>
-          <span className={styles.brandLogoWrap}>
-            <span aria-hidden="true" className={styles.brandBadge} />
-            <img
-              src="/assets/login_register/RFID%20Signal.png"
-              alt=""
-              aria-hidden="true"
-              className={styles.brandIcon}
-            />
-          </span>
+          <img
+            src="/assets/dashboard/Logo.png"
+            alt=""
+            aria-hidden="true"
+            className={styles.brandLogo}
+          />
           <span className={styles.brandText}>Design Tracker</span>
         </Link>
-
+        
         <div ref={menuRef} className={styles.userMenuWrap}>
           <button
             type="button"

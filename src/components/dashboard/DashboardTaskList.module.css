@@ -4,9 +4,9 @@
   box-sizing: border-box;
   width: 100%;
   background-color: var(--dash-surface);
-  border-radius: 24px;
-  border: 1.5px dashed var(--dash-border-dashed);
-  padding: 20px;
+  border-radius: 40px;
+  border: 2px dashed var(--dash-border-dashed);
+  padding: 32px;
   overflow-x: auto;
 }
 
@@ -17,39 +17,36 @@
 }
 
 .theadRow {
+  height: 40px;
   background-color: var(--dash-navy);
   color: #ffffff;
 }
 
 .th {
-  padding: 12px 14px;
-  font-size: 13px;
+  padding: 10px 14px;
+  font-size: 15px;
   font-weight: 700;
   text-align: center;
 }
 
 .thTitle {
   text-align: left;
-  padding-left: 24px;
+  padding-left: 36px;
 }
 
 .tr {
   background-color: #ffffff;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 2px solid var(--dash-row-border);
 }
 
 .trAlt {
   background-color: var(--dash-row-alt);
 }
 
-.tr:last-child {
-  border-bottom: none;
-}
-
 .td {
-  padding: 16px 14px;
-  font-size: 13px;
-  color: #111827;
+  padding: 26px 14px;
+  font-size: 15px;
+  color: #000000;
   text-align: center;
   vertical-align: middle;
 }
@@ -57,7 +54,7 @@
 .tdTitle {
   position: relative;
   text-align: left;
-  padding-left: 24px;
+  padding-left: 36px;
 }
 
 .rowAccentBar {
@@ -65,7 +62,7 @@
   left: 0;
   top: 0;
   bottom: 0;
-  width: 10px;
+  width: 20px;
 }
 
 .taskTitleLink {
@@ -81,8 +78,8 @@
 
 .deadlineTime {
   display: block;
-  font-size: 12px;
-  color: #374151;
+  font-size: 14px;
+  color: #1f2937;
 }
 
 .unassigned {
@@ -94,7 +91,7 @@
 .mobileList {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 20px;
 }
 
 .mobileCard {
@@ -103,7 +100,7 @@
   color: #000000;
   background-color: #ffffff;
   border: 2px solid #000000;
-  border-radius: 18px;
+  border-radius: 35px;
   box-shadow: 3px 4px 0 0 #000000;
   overflow: hidden;
   transition: transform 150ms ease;
@@ -118,21 +115,23 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 8px 12px;
-  border-bottom: 1.5px solid #000000;
+  min-height: 54px;
+  padding: 12px 16px;
+  box-sizing: border-box;
+  border-bottom: 2px solid #000000;
 }
 
 .mobileDeadline {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 11px;
-  font-weight: 600;
+  font-size: 10px;
+  font-weight: 500;
   white-space: nowrap;
 }
 
 .mobileDeadlineDark {
-  color: #111827;
+  color: #4f4d4d;
 }
 
 .mobileDeadlineLight {
@@ -140,48 +139,58 @@
 }
 
 .mobileBody {
-  padding: 10px 12px 12px;
+  padding: 8px 16px 14px;
 }
 
 .progressTrack {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
-  gap: 4px;
-  margin-bottom: 10px;
+  gap: 7px;
+  margin-bottom: 11px;
 }
 
 .progressSegment {
-  height: 4px;
-  border-radius: 999px;
-  background-color: #d1d5db;
+  height: 7px;
+  border-radius: 20px;
+  background-color: #d9d9d9;
+}
+
+.progressSegmentActive {
+  background-color: var(--dash-primary);
 }
 
 .mobileTitle {
-  margin: 0 0 8px;
-  font-size: 17px;
+  margin: 0 0 10px;
+  font-family: "Bricolage Grotesque", inherit;
+  font-size: 25px;
   font-weight: 800;
-  color: #000000;
+  line-height: 1.2;
+  color: var(--dash-ink-dark);
 }
 
 .mobileMeta {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 4px 10px;
-  font-size: 11px;
-  color: #4b5563;
+  padding-top: 8px;
+  border-top: 1px solid #000000;
+  font-size: 12px;
+  color: #7c7f85;
 }
 
 .mobileMeta strong {
-  color: #111827;
+  color: #1f2937;
+  font-weight: 600;
 }
 
 /* Special States (Kondisi Khusus) */
 .stateWrap {
   box-sizing: border-box;
   background-color: #ffffff;
-  border: 1.5px dashed var(--dash-border-dashed);
-  border-radius: 22px;
-  padding: 40px 20px;
+  border: 2px dashed var(--dash-border-dashed);
+  border-radius: 40px;
+  padding: 44px 24px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -194,8 +203,8 @@
   box-sizing: border-box;
   background-color: #ffffff;
   border: 2px solid #000000;
-  box-shadow: 4px 5px 0 0 #000000;
-  border-radius: 22px;
+  box-shadow: 3px 4px 0 0 #000000;
+  border-radius: 40px;
   padding: 36px 24px;
   display: flex;
   flex-direction: column;
@@ -227,14 +236,14 @@
   box-sizing: border-box;
   margin-top: 4px;
   padding: 8px 22px;
-  border-radius: 999px;
-  border: 1.5px solid #000000;
+  border-radius: 20px;
+  border: 1px solid #000000;
   background-color: var(--dash-danger);
   color: #ffffff;
   font-family: inherit;
   font-size: 13px;
   font-weight: 700;
-  box-shadow: 2px 3px 0 0 #000000;
+  box-shadow: 3px 4px 0 0 #000000;
   cursor: pointer;
 }
 
@@ -246,14 +255,14 @@
   box-sizing: border-box;
   margin-top: 4px;
   padding: 8px 22px;
-  border-radius: 999px;
-  border: 1.5px solid #000000;
+  border-radius: 20px;
+  border: 1px solid #000000;
   background-color: var(--dash-primary);
   color: #ffffff;
   font-family: inherit;
   font-size: 13px;
   font-weight: 700;
-  box-shadow: 2px 3px 0 0 #000000;
+  box-shadow: 3px 4px 0 0 #000000;
   cursor: pointer;
 }
 
@@ -265,14 +274,14 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 20px;
-  border-radius: 22px;
+  padding: 24px;
+  border-radius: 40px;
   background-color: rgba(255, 255, 255, 0.55);
   border: 1.5px solid rgba(255, 255, 255, 0.75);
 }
 
 .skeletonBar {
-  height: 46px;
+  height: 48px;
   border-radius: 12px;
   background: linear-gradient(
     90deg,
@@ -297,6 +306,7 @@
 @media (min-width: 768px) {
   .tablePanel {
     display: block;
+    padding: 36px;
   }
 
   .mobileList {
