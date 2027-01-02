@@ -48,8 +48,12 @@ export default function NewTask () {
         setLoading(true);
 
         try {
+            const payload =
+                user?.role === "ADMIN" && pemesanId.trim()
+                    ? { title, brief, deadline, pemesanId }
+                    : { title, brief, deadline };
             const res = await fetch("/api/tasks", {method : "POST", headers : {"Content-Type" : "application/json"}, 
-                body : JSON.stringify({title, brief, deadline, pemesanId})})
+                body : JSON.stringify(payload)})
             const data = await res.json();
             if (res.ok) {
                 setLoading(false);
