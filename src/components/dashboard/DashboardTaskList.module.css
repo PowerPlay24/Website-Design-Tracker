@@ -1,0 +1,305 @@
+/* Desktop Table */
+.tablePanel {
+  display: none;
+  box-sizing: border-box;
+  width: 100%;
+  background-color: var(--dash-surface);
+  border-radius: 24px;
+  border: 1.5px dashed var(--dash-border-dashed);
+  padding: 20px;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+}
+
+.theadRow {
+  background-color: var(--dash-navy);
+  color: #ffffff;
+}
+
+.th {
+  padding: 12px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.thTitle {
+  text-align: left;
+  padding-left: 24px;
+}
+
+.tr {
+  background-color: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.trAlt {
+  background-color: var(--dash-row-alt);
+}
+
+.tr:last-child {
+  border-bottom: none;
+}
+
+.td {
+  padding: 16px 14px;
+  font-size: 13px;
+  color: #111827;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.tdTitle {
+  position: relative;
+  text-align: left;
+  padding-left: 24px;
+}
+
+.rowAccentBar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 10px;
+}
+
+.taskTitleLink {
+  color: #000000;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.taskTitleLink:hover {
+  color: var(--dash-primary);
+  text-decoration: underline;
+}
+
+.deadlineTime {
+  display: block;
+  font-size: 12px;
+  color: #374151;
+}
+
+.unassigned {
+  color: #6b7280;
+  font-style: italic;
+}
+
+/* Mobile Task Cards */
+.mobileList {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.mobileCard {
+  display: block;
+  text-decoration: none;
+  color: #000000;
+  background-color: #ffffff;
+  border: 2px solid #000000;
+  border-radius: 18px;
+  box-shadow: 3px 4px 0 0 #000000;
+  overflow: hidden;
+  transition: transform 150ms ease;
+}
+
+.mobileCard:active {
+  transform: translateY(1px);
+}
+
+.mobileCardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1.5px solid #000000;
+}
+
+.mobileDeadline {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.mobileDeadlineDark {
+  color: #111827;
+}
+
+.mobileDeadlineLight {
+  color: #ffffff;
+}
+
+.mobileBody {
+  padding: 10px 12px 12px;
+}
+
+.progressTrack {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+  margin-bottom: 10px;
+}
+
+.progressSegment {
+  height: 4px;
+  border-radius: 999px;
+  background-color: #d1d5db;
+}
+
+.mobileTitle {
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 800;
+  color: #000000;
+}
+
+.mobileMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 11px;
+  color: #4b5563;
+}
+
+.mobileMeta strong {
+  color: #111827;
+}
+
+/* Special States (Kondisi Khusus) */
+.stateWrap {
+  box-sizing: border-box;
+  background-color: #ffffff;
+  border: 1.5px dashed var(--dash-border-dashed);
+  border-radius: 22px;
+  padding: 40px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+}
+
+.stateErrorWrap {
+  box-sizing: border-box;
+  background-color: #ffffff;
+  border: 2px solid #000000;
+  box-shadow: 4px 5px 0 0 #000000;
+  border-radius: 22px;
+  padding: 36px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+}
+
+.stateIcon {
+  width: 28px;
+  height: 28px;
+  color: #111827;
+}
+
+.stateTitle {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.stateHint {
+  margin: 0;
+  font-size: 12px;
+  color: #4b5563;
+}
+
+.resetBtn {
+  box-sizing: border-box;
+  margin-top: 4px;
+  padding: 8px 22px;
+  border-radius: 999px;
+  border: 1.5px solid #000000;
+  background-color: var(--dash-danger);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 2px 3px 0 0 #000000;
+  cursor: pointer;
+}
+
+.resetBtn:hover {
+  background-color: var(--dash-danger-hover);
+}
+
+.retryBtn {
+  box-sizing: border-box;
+  margin-top: 4px;
+  padding: 8px 22px;
+  border-radius: 999px;
+  border: 1.5px solid #000000;
+  background-color: var(--dash-primary);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 2px 3px 0 0 #000000;
+  cursor: pointer;
+}
+
+.retryBtn:hover {
+  background-color: var(--dash-primary-hover);
+}
+
+.skeletonWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  border-radius: 22px;
+  background-color: rgba(255, 255, 255, 0.55);
+  border: 1.5px solid rgba(255, 255, 255, 0.75);
+}
+
+.skeletonBar {
+  height: 46px;
+  border-radius: 12px;
+  background: linear-gradient(
+    90deg,
+    rgba(226, 232, 240, 0.9) 25%,
+    rgba(241, 245, 249, 0.95) 50%,
+    rgba(226, 232, 240, 0.9) 75%
+  );
+  background-size: 200% 100%;
+  animation: dashShimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes dashShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* Desktop */
+@media (min-width: 768px) {
+  .tablePanel {
+    display: block;
+  }
+
+  .mobileList {
+    display: none;
+  }
+}

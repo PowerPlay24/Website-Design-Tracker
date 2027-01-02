@@ -1,179 +1,205 @@
 "use client";
 
-import { UserItem, TaskItem} from "@/types/tracker";
-import { useState, useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link"; 
+import { TaskItem, UserItem } from "@/types/tracker";
+import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
+import {
+  DashboardFilters,
+  DashboardSummary,
+} from "@/components/dashboard/DashboardControls";
+import { DashboardTaskList } from "@/components/dashboard/DashboardTaskList";
+import styles from "@/components/dashboard/dashboard.module.css";
 
-export default function Dashboard (){
-    const router = useRouter();
-    const [user, setUser] = useState <UserItem | null> (null);
-    const [tasks, setTasks] = useState <TaskItem[]> ([]);
-    const [staff, setStaff] = useState <UserItem[]> ([]);
-    const [search, setSearch] = useState ("");
-    const [statusFilter, setStatusFilter] = useState ("");
-    const [assigneeFilter, setAssigneeFilter] = useState ("");
-    const [loading, setLoading] = useState (true);
-    const [error, setError] = useState <string | null> (null);
-    const allStatuses = ["WAITING_FOR_ASSIGNEE", "ASSIGNED", "ON_PROGRESS", "WAITING_FOR_REVIEW", "REVIEWED", "COMPLETED"];
+// Note to self, once the admin dashboard UI is ready, set this to true 
+const ENABLE_ADMIN_UI = false;
 
-    //Function cari info kalo kgk ada dilempar ke login
-    useEffect (() => {
-        const getInfo = async () => {
-            const res = await fetch ("/api/auth/me");
-            if (res.ok) {
-                const data = await res.json();
-                setUser(data.user);
-                if (data.user.role === "ADMIN"){
-                    const staffRes =await fetch ("/api/users?role=STAF")
-                    if (staffRes.ok) {
-                        const staffData = await staffRes.json();
-                        setStaff (staffData.users);
-                    }
-                }
-            }
-            else {
-                router.push("/login");
-            }
+export default function Dashboard() {
+  const router = useRouter();
+  const [user, setUser] = useState<UserItem | null>(null);
+  const [tasks, setTasks] = useState<TaskItem[]>([]);
+  const [allTasks, setAllTasks] = useState<TaskItem[]>([]);
+  const [staff, setStaff] = useState<UserItem[]>([]);
+  const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
+  const [assigneeFilter, setAssigneeFilter] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  // Load current user (and staff list only when Admin UI is enabled)
+  useEffect(() => {
+    let ignore = false;
+
+    const getInfo = async () => {
+      try {
+        const res = await fetch("/api/auth/me");
+        if (!res.ok) {
+          if (!ignore) router.push("/login");
+          return;
         }
-        getInfo();
-    }, [router]);
+        const data = await res.json();
+        if (ignore) return;
+        setUser(data.user);
 
-
-    //URL builder
-    useEffect (() => {
-        if (!user){return};
-        const getTasks = async () => {
-            const params = new URLSearchParams ();
-            if (statusFilter){
-                params.set("status", statusFilter);
-            };
-            if (assigneeFilter && user.role === "ADMIN"){
-                params.set("assigneeId", assigneeFilter)
-            };
-            if (search.trim()){
-                params.set ("search", search.trim());
-            };
-
-            setLoading(true); 
-            setError(null); 
-
-
-            //Pengambil tugas dan Error Handler
-            try {
-                const res = await fetch (`/api/tasks?${params.toString()}`);
-                const data = await res.json();
-
-                if (res.ok) {
-                    setTasks(data.tasks);
-                    }
-                else {
-                    setError(data.error || "Tugas Gagal Memuat");
-                }
-            }
-
-            catch {
-                setError("Terjadi Kesalahan Jaringan");
-            }
-            
-            finally {
-                setLoading(false);
-            };
-        };
-        getTasks();    
-    },[user, search, statusFilter, assigneeFilter]);
-    
-    const handleLogout = async () => {
-        await fetch ("/api/auth/logout", {method: "POST"});
-        router.push("/login");
-        router.refresh();
+        if (ENABLE_ADMIN_UI && data.user.role === "ADMIN") {
+          const staffRes = await fetch("/api/users?role=STAF");
+          if (staffRes.ok && !ignore) {
+            const staffData = await staffRes.json();
+            setStaff(staffData.users);
+          }
+        }
+      } catch {
+        if (!ignore) router.push("/login");
+      }
     };
 
-    if (!user) return (
-        <p> Memuat... </p>
-    );
+    getInfo();
+    return () => {
+      ignore = true;
+    };
+  }, [router]);
 
-    return(
-    <main className = "items-center">
-        {/*dashboard atas*/}
-        <header className = "border-white border flex gap-4 items-start y-3">
-        <h1>Dashboard</h1>
-        <h1>{user.name}</h1>
-        <h1>{user.role}</h1>
-        
-        <div className = "justify-between">
-        <button 
-        className = "border-white border-2 hover:bg-white"
-        onClick = {handleLogout}>Log Out</button>
+  // Debounce search so typing doesn't spam /api/tasks
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search.trim());
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [search]);
 
-        {(user.role === "ADMIN" || user.role === "PEMESAN") &&
-        <Link
-        className = "underline" 
-        href = "/tasks/new"> + Buat Request</Link>}
-        </div>
-        </header>
+  // Fetch filtered tasks from API (keeps server-side RBAC in route.ts)
+  useEffect(() => {
+    if (!user) return;
+    let ignore = false;
 
-        {/*info per status*/}
-        <section 
-        className = "grid grid-cols-6 items-center" 
-        >{allStatuses.map((status) => (
-            <div key={status} className="border p-3 rounded text-center">
-            <div className="text-xl font-bold">
-            {tasks.filter((t: TaskItem) => t.status === status).length}
-            </div>
-            <div className="text-xs">{status}</div>
-            </div>
-        ))}</section>
+    const getTasks = async () => {
+      const canUseAssignee = ENABLE_ADMIN_UI && user.role === "ADMIN";
+      const params = new URLSearchParams();
+      if (statusFilter) {
+        params.set("status", statusFilter);
+      }
+      if (assigneeFilter && canUseAssignee) {
+        params.set("assigneeId", assigneeFilter);
+      }
+      if (debouncedSearch) {
+        params.set("search", debouncedSearch);
+      }
 
-        {/*search bar, filter, panel*/}
-        <section>
-            <input
-            value = {search}
-            type = "text"
-            onChange = {(e) => setSearch(e.target.value)}
-            placeholder = "Cari Judul"
-            className = "flex gap-x-2 border">
-            </input>
-            <select
-            className = "text-white"
-            value = {statusFilter}
-            onChange = {(e) => setStatusFilter(e.target.value)}>
-                <option
-                value = "">Semua Pilihan</option>
-                {allStatuses.map ((status) =><option
-                key = {status}
-                value = {status} >{status}</option>)}
-            </select>
-            {(user.role === "ADMIN") && 
-            <select
-            value = {assigneeFilter}
-            onChange = {(e) => setAssigneeFilter(e.target.value)}>
-                <option
-                value = ""> Semua Pilihan </option>
-                {staff.map ((staff : UserItem) => <option
-                key = {staff.id}
-                value = {staff.id}>{staff.name}</option>)}
-            </select>}
-        </section>
+      const hasFilters = Boolean(
+        statusFilter || (assigneeFilter && canUseAssignee) || debouncedSearch
+      );
 
-        {/*Error*/}
-        {error && <div
-        className = "border border-red-700 text-red-500">
-            {error}</div>}
+      setLoading(true);
+      setError(null);
 
-        {/*Daftar tugas*/}
-        {loading ? (<p>Memuat Daftar Tugas...</p>) : tasks.length === 0 ? (<p>Belum Ada Tugas</p>) :
-        (tasks.map ((tasks : TaskItem) => <div
-        key = {tasks.id} 
-        className = "space-y-3">
-            {tasks.title} {tasks.pemesan?.name} {tasks.assigner?.name} 
-            {tasks.assignee ? tasks.assignee.name : "Belum ditugaskan"} {tasks.status} {new Date(tasks.deadline).toLocaleDateString("id-ID")}
-            <Link 
-            className = "underline"
-            href = {`/tasks/${tasks.id}`}>Detail</Link> 
-        </div>))}
+      try {
+        const query = params.toString();
+        const res = await fetch(query ? `/api/tasks?${query}` : "/api/tasks");
+        const data = await res.json();
+        if (ignore) return;
 
+        if (!res.ok) {
+          setError(data.error || "Tugas gagal memuat");
+          return;
+        }
 
-    </main>);
+        setTasks(data.tasks);
+        if (!hasFilters) {
+          setAllTasks(data.tasks);
+        }
+      } catch {
+        if (!ignore) {
+          setError("Terjadi kesalahan jaringan, harap coba lagi.");
+        }
+      } finally {
+        if (!ignore) {
+          setLoading(false);
+        }
+      }
+    };
 
+    getTasks();
+    return () => {
+      ignore = true;
+    };
+  }, [user, debouncedSearch, statusFilter, assigneeFilter, refreshKey]);
+
+  const statusCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const task of allTasks) {
+      counts[task.status] = (counts[task.status] ?? 0) + 1;
+    }
+    return counts;
+  }, [allTasks]);
+
+  const activeCount = useMemo(
+    () => allTasks.filter((task) => task.status !== "COMPLETED").length,
+    [allTasks]
+  );
+
+  const handleLogout = async () => {
+    await fetch("/api/auth/logout", { method: "POST" });
+    router.push("/login");
+    router.refresh();
+  };
+
+  const handleResetFilters = () => {
+    setSearch("");
+    setDebouncedSearch("");
+    setStatusFilter("");
+    setAssigneeFilter("");
+  };
+
+  if (!user) {
+    return <div className={styles.pageLoader}>Memuat...</div>;
+  }
+
+  const isAdmin = user.role === "ADMIN";
+  const showAssigneeFilter = ENABLE_ADMIN_UI && isAdmin;
+  const canCreate = user.role === "PEMESAN" || (ENABLE_ADMIN_UI && isAdmin);
+  const isFiltered = Boolean(
+    search.trim() || statusFilter || (showAssigneeFilter && assigneeFilter)
+  );
+
+  return (
+    <main className={styles.page}>
+      <div className={styles.container}>
+        <DashboardHeader
+          user={user}
+          activeCount={activeCount}
+          canCreate={canCreate}
+          onLogout={handleLogout}
+        />
+
+        <DashboardSummary
+          counts={statusCounts}
+          activeStatus={statusFilter}
+          onSelectStatus={setStatusFilter}
+        />
+
+        <DashboardFilters
+          search={search}
+          onSearchChange={setSearch}
+          statusFilter={statusFilter}
+          onStatusChange={setStatusFilter}
+          isAdmin={showAssigneeFilter}
+          assigneeFilter={assigneeFilter}
+          onAssigneeChange={setAssigneeFilter}
+          staff={staff}
+        />
+
+        <DashboardTaskList
+          tasks={tasks}
+          loading={loading}
+          error={error}
+          isFiltered={isFiltered}
+          canCreate={canCreate}
+          onRetry={() => setRefreshKey((prev) => prev + 1)}
+          onResetFilters={handleResetFilters}
+        />
+      </div>
+    </main>
+  );
 }

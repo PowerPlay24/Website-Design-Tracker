@@ -1,0 +1,247 @@
+/* Navbar */
+.navbar {
+  box-sizing: border-box;
+  width: 100%;
+  background-color: var(--dash-navy);
+  color: #ffffff;
+  border-radius: 16px;
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #ffffff;
+  text-decoration: none;
+  min-width: 0;
+}
+
+.brandLogoWrap {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.brandBadge {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  transform: rotate(-10deg);
+  background-color: var(--dash-badge);
+}
+
+.brandIcon {
+  position: relative;
+  z-index: 1;
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+
+.brandText {
+  font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: 16px;
+  white-space: nowrap;
+}
+
+.userMenuWrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.userButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px 4px 4px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.userButton:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.avatarCircle {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background-color: var(--dash-badge);
+  color: var(--dash-navy);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.userLabel {
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.userPopover {
+  box-sizing: border-box;
+  position: absolute;
+  right: 0;
+  top: calc(100% + 10px);
+  z-index: 50;
+  width: 210px;
+  padding: 16px;
+  background-color: #ffffff;
+  color: #000000;
+  border: 2px solid #000000;
+  border-radius: 16px;
+  box-shadow: 4px 5px 0 0 #000000;
+}
+
+.popoverName {
+  font-size: 15px;
+  font-weight: 700;
+  color: #000000;
+  word-break: break-word;
+}
+
+.popoverRole {
+  font-size: 11px;
+  font-weight: 600;
+  color: #4b5563;
+  letter-spacing: 0.04em;
+  margin-top: 2px;
+  margin-bottom: 14px;
+}
+
+.logoutBtn {
+  box-sizing: border-box;
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1.5px solid #000000;
+  border-radius: 999px;
+  background-color: #ffffff;
+  color: #000000;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 2px 3px 0 0 #000000;
+  cursor: pointer;
+  transition: background-color 150ms ease, transform 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.logoutBtn:hover {
+  background-color: #f3f4f6;
+}
+
+.logoutBtn:active {
+  transform: translateY(1px);
+  box-shadow: 1px 2px 0 0 #000000;
+}
+
+/* Hero Banner */
+.heroBanner {
+  box-sizing: border-box;
+  width: 100%;
+  border-radius: 22px;
+  border: 2px solid #000000;
+  box-shadow: 4px 5px 0 0 #000000;
+  padding: 20px 18px;
+  color: #ffffff;
+  background: linear-gradient(
+    98deg,
+    #07398a 0%,
+    #144296 42%,
+    #66458a 72%,
+    #df6c72 100%
+  );
+}
+
+.heroTitle {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-shadow: 0 3px 4px rgba(0, 0, 0, 0.22);
+}
+
+.heroNameAccent {
+  font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+  font-style: italic;
+  font-weight: 700;
+}
+
+.heroSubtitle {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+/* Desktop */
+@media (min-width: 768px) {
+  .navbar {
+    padding: 10px 20px;
+  }
+
+  .brandLogoWrap {
+    width: 36px;
+    height: 36px;
+  }
+
+  .brandBadge {
+    width: 30px;
+    height: 30px;
+  }
+
+  .brandIcon {
+    width: 24px;
+    height: 24px;
+  }
+
+  .brandText {
+    font-size: 18px;
+  }
+
+  .userButton {
+    font-size: 13px;
+  }
+
+  .userLabel {
+    max-width: 220px;
+  }
+
+  .heroBanner {
+    padding: 26px 32px;
+  }
+
+  .heroTitle {
+    font-size: 36px;
+  }
+
+  .heroSubtitle {
+    font-size: 15px;
+  }
+}

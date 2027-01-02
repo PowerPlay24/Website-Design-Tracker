@@ -9,6 +9,7 @@ import {
   AuthNotice,
   AuthSubmitButton,
 } from "../../components/auth/AuthControls";
+import styles from "../../components/auth/auth.module.css";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -100,7 +101,7 @@ export default function Register() {
         Login.
       </AuthNotice>
 
-      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+      <form onSubmit={handleSubmit} noValidate className={styles.form}>
         <AuthInput
           id="name"
           label="Nama"
@@ -152,12 +153,9 @@ export default function Register() {
         <AuthSubmitButton loading={loading} label="Daftar" />
       </form>
 
-      <p className="mt-3 text-[11px] sm:text-[12px] text-black text-left">
+      <p className={styles.footerText}>
         Sudah punya akun?{" "}
-        <Link
-          href="/login"
-          className="text-[#213EFF] underline hover:opacity-80"
-        >
+        <Link href="/login" className={styles.footerLink}>
           Login
         </Link>
       </p>

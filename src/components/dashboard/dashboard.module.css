@@ -1,0 +1,182 @@
+/* Shared Dashboard Shell & Design Tokens — tweak colors here to match Figma */
+.page {
+  --dash-navy: #081c40;
+  --dash-badge: #ec7272;
+  --dash-primary: #244b96;
+  --dash-primary-hover: #1c3c7a;
+  --dash-danger: #ff1717;
+  --dash-danger-hover: #dc1212;
+  --dash-row-alt: #d9e5f8;
+  --dash-surface: #ffffff;
+  --dash-card-bg: rgba(241, 245, 250, 0.88);
+  --dash-border-dashed: rgba(30, 41, 59, 0.4);
+
+  min-height: 100vh;
+  width: 100%;
+  padding: 16px 12px 48px;
+  color: #000000;
+  background:
+    radial-gradient(circle at 92% 6%, rgba(252, 200, 195, 0.72) 0%, transparent 42%),
+    radial-gradient(circle at 12% 38%, rgba(164, 191, 232, 0.65) 0%, transparent 48%),
+    linear-gradient(180deg, #e7eef8 0%, #c6d6ee 52%, #e6edf7 100%);
+}
+
+.container {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1140px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pageLoader {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  color: #081c40;
+  background: linear-gradient(180deg, #e7eef8 0%, #c6d6ee 100%);
+}
+
+/* Shared Primary CTA (used in Hero Banner & Empty State) */
+.createBtn {
+  box-sizing: border-box;
+  margin-top: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: 1.5px solid #000000;
+  background-color: var(--dash-danger);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 2px 3px 0 0 #000000;
+  cursor: pointer;
+  transition: background-color 150ms ease, transform 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.createBtn:hover {
+  background-color: var(--dash-danger-hover);
+}
+
+.createBtn:active {
+  transform: translateY(1px);
+  box-shadow: 1px 2px 0 0 #000000;
+}
+
+/* Shared Status Pills (used in Summary Cards, Table & Mobile Cards) */
+.statusPill {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, 0.45);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.statusPillSummary {
+  width: 100%;
+  justify-content: flex-start;
+  padding: 4px 8px;
+  font-size: 10px;
+}
+
+.statusPillText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.statusDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background-color: currentColor;
+  flex-shrink: 0;
+}
+
+.statusWaitingForAssignee {
+  background-color: #e6e2d3;
+  color: #1f2937;
+}
+
+.statusAssigned {
+  background-color: #f7a6c8;
+  color: #1f2937;
+}
+
+.statusOnProgress {
+  background-color: #fbd34d;
+  color: #1f2937;
+}
+
+.statusWaitingForReview {
+  background-color: #c9401e;
+  color: #ffffff;
+  border-color: rgba(0, 0, 0, 0.25);
+}
+
+.statusReviewed {
+  background-color: #6f3eb8;
+  color: #ffffff;
+  border-color: rgba(0, 0, 0, 0.25);
+}
+
+.statusCompleted {
+  background-color: #125e40;
+  color: #ffffff;
+  border-color: rgba(0, 0, 0, 0.25);
+}
+
+/* Shared Status Accent Colors (table bar, mobile header, progress bar) */
+.accentWaitingForAssignee {
+  background-color: #dcd6c1;
+}
+
+.accentAssigned {
+  background-color: #f497b6;
+}
+
+.accentOnProgress {
+  background-color: #f5c736;
+}
+
+.accentWaitingForReview {
+  background-color: #c9401e;
+}
+
+.accentReviewed {
+  background-color: #6f3eb8;
+}
+
+.accentCompleted {
+  background-color: #125e40;
+}
+
+/* Tablet */
+@media (min-width: 640px) {
+  .page {
+    padding: 20px 24px 56px;
+  }
+}
+
+/* Desktop */
+@media (min-width: 768px) {
+  .container {
+    gap: 18px;
+  }
+}

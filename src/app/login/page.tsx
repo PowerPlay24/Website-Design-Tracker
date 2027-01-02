@@ -8,6 +8,7 @@ import {
   AuthInput,
   AuthSubmitButton,
 } from "../../components/auth/AuthControls";
+import styles from "../../components/auth/auth.module.css";
 
 export default function Login() {
   const router = useRouter();
@@ -72,11 +73,11 @@ export default function Login() {
         <>
           Masuk ke
           <br />
-          <span className="font-serif italic font-bold">Design Tracker</span>
+          <span className={styles.titleAccent}>Design Tracker</span>
         </>
       }
     >
-      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+      <form onSubmit={handleSubmit} noValidate className={styles.form}>
         <AuthInput
           id="email"
           label="Email"
@@ -112,12 +113,9 @@ export default function Login() {
         <AuthSubmitButton loading={loading} label="Masuk" />
       </form>
 
-      <p className="mt-3 text-[11px] sm:text-[12px] text-black text-left">
+      <p className={styles.footerText}>
         Belum punya akun ?{" "}
-        <Link
-          href="/register"
-          className="text-[#213EFF] underline hover:opacity-80"
-        >
+        <Link href="/register" className={styles.footerLink}>
           Register (Khusus pemesan)
         </Link>
       </p>
